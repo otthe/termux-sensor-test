@@ -1,0 +1,46 @@
+"termux-sensor -l"
+
+------------------
+result:
+------------------
+
+{
+  "sensors": [
+    "LSM6DSOTR Accelerometer",
+    "AK09918C Magnetometer",
+    "LSM6DSOTR Gyroscope",
+    "TCS3701 Light",
+    "AK09918C Magnetometer Uncalibrated",
+    "LSM6DSOTR Gyroscope Uncalibrated",
+    "Significant Motion",
+    "Step Detector",
+    "Step Counter",
+    "Tilt Detector",
+    "Pick Up Gesture",
+    "Device Orientataion",
+    "Interrupt Gyroscope",
+    "Scontext",
+    "TCS3701 Light CCT",
+    "Call Gesture",
+    "Wake Up Motion",
+    "TCS3701 Auto Brightness Sensor",
+    "VDIS Gyroscope",
+    "Flip Cover Detector",
+    "LSM6DSOTR Accelerometer Uncalibrated",
+    "Device Orientataion Wake Up",
+    "SBM",
+    "Hover Proximity",
+    "Touch Pocket",
+    "Samsung Hall IC",
+    "SX9380 Grip sensor",
+    "Grip Notifier Sensor",
+    "Motion Sensor",
+    "Ear Hover Proximity Sensor (ProToS)",
+    "Camera Light Sensor",
+    "Samsung Game Rotation Vector Sensor",
+    "Samsung Gravity Sensor",
+    "Samsung Linear Acceleration Sensor",
+    "Samsung Rotation Vector Sensor",
+    "Samsung Orientation Sensor"
+  ]
+}
