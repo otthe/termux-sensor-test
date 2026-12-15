@@ -34,6 +34,21 @@ ACTIVITIES = {
 }
 SWITCH_EVERY = 20    # seconds per activity in "mix" mode
 
+#to receive binary messages over tcp
+def recv_exact(sock, size):
+    data = b""
+    while len(data) < size:
+        chunk = sock.recv(size - len(data))
+        if not chunk:
+            raise ConnectionError("Server closed the connection")
+        data += chunk
+    return data
+
+#to use:
+#print(recv_message(sock).decode("utf-8"))
+def recv_message(sock):
+    (length,) = struct.unpack(">H", recv_exact(sock, 2))
+    return recv_exact(sock, length)
 
 def random_rotation(rng):
     """Random phone orientation in the pocket, as a 3x3 matrix."""
@@ -110,6 +125,8 @@ def main():
     step = args.delay / 1000
     file = open(args.output, "w", encoding="utf-8") if args.output else None
     sock = socket.create_connection((HOST, PORT))
+    # should return the unique id for this client
+    print(recv_message(sock).decode("utf-8"))
     start = time.monotonic()
     try:
         for i, reading in enumerate(readings(args.activity, step, random.Random()), 1):
