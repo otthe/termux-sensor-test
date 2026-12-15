@@ -14,22 +14,53 @@ process(Data) ->
     io:format("Data: ~p~n", [Data]),
     <<"Sending you answer!">>.
 
-loop(S) ->
-    inet:setopts(S,[{active,once}]),
+% store user state here
+worker(Sock) ->
     receive
-        {tcp,S,Data} ->
-            Answer = process(Data),
-            gen_tcp:send(S,Answer),
-            loop(S);
-        {tcp_closed,S} ->
-            io:format("Socket ~w closed [~w]~n",[S,self()]),
-            ok
+        start -> loop(Sock)
     end.
+
+loop(Sock) ->
+    inet:setopts(Sock, [{active, once}]),
+    receive
+        {tcp, Sock, <<Time:64/float, Ax:32/float, Ay:32/float, Az:32/float,
+                      Gx:32/float, Gy:32/float, Gz:32/float>>} ->
+            io:format("SOCK: (~p) PID: (~p)~n", [Sock, self()]),
+            io:format("~.3f acc=~w gyro=~w~n",
+                      [Time, {Ax, Ay, Az}, {Gx, Gy, Gz}]),
+            loop(Sock);
+        {tcp, Sock, Other} ->
+            io:format("Unexpected data (~p bytes): ~p~n",
+                      [byte_size(Other), Other]),
+            loop(Sock);
+        {tcp_closed, Sock} ->
+            io:format("Socket ~w closed [~w]~n", [Sock, self()]);
+        {tcp_error, Sock, Reason} ->
+            io:format("Socket ~w error: ~p~n", [Sock, Reason])
+    end.
+
+
+% loop(S) ->
+%     inet:setopts(S,[{active,once}]),
+%     receive
+%         % {tcp,S,Data} ->
+%         %     Answer = process(Data),
+%         %     gen_tcp:send(S,Answer),
+%         %     loop(S);
+%         {tcp, <<Time:64/float, Ax:32/float, Ay:32/float, Az:32/float,
+%                Gx:32/float, Gy:32/float, Gz:32/float>>} ->
+%             io:format("~.3f acc=~p gyro=~p~n",
+%                       [Time, {Ax, Ay, Az}, {Gx, Gy, Gz}]),
+%             loop(S);
+%         {tcp_closed,S} ->
+%             io:format("Socket ~w closed [~w]~n",[S,self()]),
+%             ok
+%     end.
 
 accept_loop(LS) ->
     case gen_tcp:accept(LS) of
         {ok, S} ->
-            WorkerPid = spawn(?MODULE, loop, [S]),
+            WorkerPid = spawn(?MODULE, worker, [S]),
             case gen_tcp:controlling_process(S, WorkerPid) of
                 ok ->
                     WorkerPid ! start;
