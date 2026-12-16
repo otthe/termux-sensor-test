@@ -19,23 +19,30 @@ worker(Sock) ->
         start ->
             Token = sessions:create(self()),
             gen_tcp:send(Sock, <<"Your ID is: ", Token/binary>>),
-            loop(Sock, Token)
+            loop(Sock, Token, {[], 0})
     end.
 
-loop(Sock, Token) ->
+loop(Sock, Token, {Readings, LastCalc} = State) ->
     inet:setopts(Sock, [{active, once}]),
     receive
         {tcp, Sock, <<Time:64/float, Ax:32/float, Ay:32/float, Az:32/float,
                       Gx:32/float, Gy:32/float, Gz:32/float>>} ->
-            io:format("SOCK: | (~p) | PID: (~p) | TOKEN: (~p) ~n", [Sock, self(), Token]),
-            io:format("hello!~n", []),
-            io:format("~.3f acc=~w gyro=~w~n",
-                      [Time, {Ax, Ay, Az}, {Gx, Gy, Gz}]),
-            ?MODULE:loop(Sock, Token);
+            New = {Time, {Ax, Ay, Az}, {Gx, Gy, Gz}},
+            %% newest first, drop everything older than 5 seconds
+            Recent = [New | lists:takewhile(fun({T, _, _}) -> T > Time - 5 end, Readings)],
+            case Time - LastCalc >= 1 of
+                true ->
+                    Result = analyzer:calc(lists:reverse(Recent)),
+                    {_Phase, _StepsOrRPM } = Result,
+                    io:format("~s: ~p~n", [Token, Result]),
+                    ?MODULE:loop(Sock, Token, {Recent, Time});
+                false ->
+                    ?MODULE:loop(Sock, Token, {Recent, LastCalc})
+            end;
         {tcp, Sock, Other} ->
             io:format("Unexpected data (~p bytes): ~p~n",
                       [byte_size(Other), Other]),
-            ?MODULE:loop(Sock, Token);
+            ?MODULE:loop(Sock, Token, State);
         {tcp_closed, Sock} ->
             sessions:delete(Token),
             io:format("Socket ~w closed [~w]~n", [Sock, self()]);
