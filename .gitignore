@@ -5,3 +5,6 @@ todo.txt
 dump.txt
 *.beam
 mock-syntax_accelerometer.json
+
+curl.txt
+RUN.md
