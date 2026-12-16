@@ -1,6 +1,0 @@
-python3 move.py demo
-
-python3 move.py analyze movement_test.json --seconds 180
-
-
-termux-sensor -s "LSM6DSOTR Accelerometer,LSM6DSOTR Gyroscope" -d 50 -n 20
